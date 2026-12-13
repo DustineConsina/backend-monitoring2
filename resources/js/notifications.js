@@ -98,17 +98,43 @@ function renderNotificationList(listEl, notifications) {
         item.type = 'button';
         item.className = `notification-item${n.is_read ? ' is-read' : ' is-unread'}`;
         item.setAttribute('aria-label', `${n.title}. ${n.message}`);
-        item.innerHTML = `
-            <div class="notification-item-header">
-                <span class="notification-title">${(n.title || 'Notification').replace(/</g, '&lt;')}</span>
-                ${n.is_read ? '' : '<span class="notification-dot" aria-label="Unread notification"></span>'}
-            </div>
-            <div class="notification-message">${(n.message || '').replace(/</g, '&lt;')}</div>
-            <div class="notification-meta">
-                <span>${formatRelativeTime(n.created_at)}</span>
-                ${n.is_read ? '' : '<button type="button" class="notification-mark-read" data-id="' + n.id + '">Mark as read</button>'}
-            </div>
-        `;
+
+        const header = document.createElement('div');
+        header.className = 'notification-item-header';
+
+        const title = document.createElement('span');
+        title.className = 'notification-title';
+        title.textContent = n.title || 'Notification';
+        header.appendChild(title);
+
+        if (!n.is_read) {
+            const dot = document.createElement('span');
+            dot.className = 'notification-dot';
+            dot.setAttribute('aria-label', 'Unread notification');
+            header.appendChild(dot);
+        }
+
+        const message = document.createElement('div');
+        message.className = 'notification-message';
+        message.textContent = n.message || '';
+
+        const meta = document.createElement('div');
+        meta.className = 'notification-meta';
+
+        const time = document.createElement('span');
+        time.textContent = formatRelativeTime(n.created_at);
+        meta.appendChild(time);
+
+        if (!n.is_read) {
+            const markRead = document.createElement('button');
+            markRead.type = 'button';
+            markRead.className = 'notification-mark-read';
+            markRead.setAttribute('data-id', n.id);
+            markRead.textContent = 'Mark as read';
+            meta.appendChild(markRead);
+        }
+
+        item.append(header, message, meta);
 
         item.addEventListener('click', async (event) => {
             const target = event.target;
